@@ -1,0 +1,687 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KLE SOCIETY'S COLLEGE OF BCA GOKAK - Sign Up</title>
+    
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="{% static 'image/favicon1.ico' %}">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="{% static 'plugins/fontawesome-free/css/all.min.css' %}">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') center/cover no-repeat fixed;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .college-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #2c3e50;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            background: rgba(52,152,219,0.9);
+            border-radius: 12px;
+            margin: 1rem auto;
+            max-width: 500px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(52,152,219,0.3);
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: 0.8rem 1.5rem;
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border-radius: 0;
+        }
+        
+        .nav-tab.active {
+            background: #e74c3c;
+            color: white;
+            box-shadow: inset 0 -2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .nav-tab:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .login-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            min-height: calc(100vh - 200px);
+        }
+        
+        .login-card {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(25px);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 25px 45px rgba(0,0,0,0.2);
+            padding: 3rem 2.5rem;
+            width: 100%;
+            max-width: 420px;
+            animation: slideUp 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3498db, #e74c3c, #f39c12);
+            border-radius: 24px 24px 0 0;
+        }
+        
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .login-icon {
+            font-size: 4.5rem;
+            margin-bottom: 1rem;
+            display: block;
+            filter: drop-shadow(0 4px 8px rgba(52,152,219,0.3));
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+        .login-icon:hover {
+            transform: scale(1.1);
+        }
+        
+        .login-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .login-subtitle {
+            color: rgba(255,255,255,0.8);
+            font-size: 1rem;
+            font-weight: 400;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        
+        .form-control, .form-select {
+            width: 100%;
+            padding: 1.2rem 1rem 1.2rem 3.5rem;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 16px;
+            background: rgba(255,255,255,0.9);
+            font-size: 1rem;
+            font-weight: 500;
+            color: #2c3e50;
+            height: 60px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 0.3rem rgba(52,152,219,0.2);
+            background: rgba(255,255,255,0.95);
+            transform: translateY(-2px);
+        }
+        
+        .form-control[readonly] {
+            background: rgba(255,255,255,0.6);
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+            font-size: 1.2rem;
+            z-index: 2;
+            transition: color 0.3s ease;
+        }
+        
+        .form-control:focus + .input-icon, .form-select:focus + .input-icon {
+            color: #3498db;
+        }
+        
+        textarea.form-control {
+            height: 100px;
+            padding-top: 1rem;
+            resize: vertical;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #7f8c8d;
+            font-size: 1.2rem;
+            z-index: 2;
+            transition: color 0.3s ease;
+        }
+        
+        .password-toggle:hover {
+            color: #3498db !important;
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 1.3rem;
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            height: 60px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(46,204,113,0.4);
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(46,204,113,0.5);
+        }
+        
+        .btn-login:active {
+            transform: translateY(-1px);
+        }
+        
+        .back-link {
+            display: inline-block;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .back-link:hover {
+            color: white;
+        }
+        
+        .error-message {
+            background: rgba(231,76,60,0.15);
+            border: 1px solid rgba(231,76,60,0.4);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            color: #c0392b;
+            font-weight: 500;
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        /* Animations */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+            
+            .college-name {
+                font-size: 1.2rem;
+            }
+            
+            .nav-tabs {
+                max-width: 95%;
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                border-radius: 0;
+            }
+            
+            .login-container {
+                padding: 1rem;
+            }
+            
+            .login-card {
+                padding: 2rem 1.5rem;
+                margin: 1rem;
+            }
+        }
+        
+        /* Loading spinner */
+        .spinner {
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .role-fields {
+            display: none;
+        }
+        
+        .role-fields.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1 class="college-name">KLE SOCIETY'S COLLEGE OF BCA GOKAK</h1>
+        <nav class="nav-tabs">
+            <a href="#" class="nav-tab active" data-role="1"><i class="fas fa-user-shield me-1"></i>Admin</a>
+            <a href="#" class="nav-tab" data-role="2"><i class="fas fa-chalkboard-teacher me-1"></i>Staff</a>
+            <a href="#" class="nav-tab" data-role="3"><i class="fas fa-user-graduate me-1"></i>Student</a>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main class="login-container">
+        <div class="login-card">
+            <div class="login-logo">
+                <i class="fas fa-user-plus login-icon" id="roleIcon"></i>
+                <h2 class="login-title" id="roleTitle">Admin Sign Up</h2>
+                <p class="login-subtitle" id="roleSubtitle">Create your new account</p>
+            </div>
+
+            <!-- Django Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    {% if message.tags == 'error' %}
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-triangle me-2"></i>{{ message }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            <!-- Signup Form -->
+            <form id="signupForm" method="post" action="{% url 'do_signup' %}" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                <!-- Hidden role field -->
+                <input type="hidden" name="user_type" id="user_type" value="1">
+
+                <div class="form-group">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" class="form-control" name="full_name" id="full_name" placeholder="Full Name" required>
+                </div>
+
+                <div class="form-group">
+                    <i class="fas fa-phone input-icon"></i>
+                    <input type="tel" class="form-control" name="phone_number" id="phone_number" placeholder="Phone Number (10 digits)" required maxlength="10">
+                </div>
+
+                <div class="form-group">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" class="form-control" name="email" id="email" placeholder="Email Address" required>
+                </div>
+
+
+
+                <div class="form-group">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" class="form-control" name="password" id="password" placeholder="Password (min 8 chars)" required>
+                    <i class="fas fa-eye password-toggle" id="togglePassword" onclick="togglePassword()"></i>
+                </div>
+
+                <div class="form-group">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" class="form-control" name="confirm_password" id="confirm_password" placeholder="Confirm Password" required>
+                    <i class="fas fa-eye password-toggle" id="toggleConfirmPassword" onclick="toggleConfirmPassword()"></i>
+                </div>
+
+
+
+                <!-- Role-specific fields -->
+                <!-- Role-specific fields -->
+                <div id="admin-fields" class="role-fields active">
+                    <div class="form-group">
+                        <i class="fas fa-id-badge input-icon"></i>
+                        <input type="text" class="form-control" name="admin_id" id="admin_id" placeholder="Admin ID" required>
+                    </div>
+                    <div class="form-group">
+                        <i class="fas fa-key input-icon"></i>
+                        <input type="password" class="form-control" name="secret_key" id="secret_key" placeholder="Secret Key" required>
+                        <i class="fas fa-eye password-toggle" onclick="toggleSecretKey()"></i>
+                    </div>
+                </div>
+                
+                <div id="faculty-fields" class="role-fields">
+                    <div class="form-group">
+                        <i class="fas fa-id-badge input-icon"></i>
+                        <input type="text" class="form-control" name="employee_id" id="employee_id" placeholder="Employee ID" required>
+                    </div>
+                    <div class="form-group">
+                        <i class="fas fa-building input-icon"></i>
+                        <input type="text" class="form-control" name="faculty_department" id="faculty_department" placeholder="Department" required>
+                    </div>
+                    <div class="form-group">
+                        <i class="fas fa-user-tie input-icon"></i>
+                        <input type="text" class="form-control" name="designation" id="designation" placeholder="Designation" required>
+                    </div>
+                </div>
+                
+                <div id="student-fields" class="role-fields">
+                    <div class="form-group">
+                        <i class="fas fa-id-card input-icon"></i>
+                        <input type="text" class="form-control" name="usn_roll_number" id="usn_roll_number" placeholder="USN / Roll Number" required>
+                    </div>
+                    <div class="form-group">
+                        <i class="fas fa-building input-icon"></i>
+                        <input type="text" class="form-control" name="student_department" id="student_department" placeholder="Department" required>
+                    </div>
+                    <div class="form-group">
+                        <i class="fas fa-calendar input-icon"></i>
+                        <input type="text" class="form-control" name="year_semester" id="year_semester" placeholder="Year / Semester (e.g., 2nd Year Sem 3)" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login" id="signupBtn">
+                    <span id="btnText">
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                    </span>
+                    <span id="btnSpinner" class="spinner" style="display: none;"></span>
+                </button>
+            </form>
+
+            <div class="text-center mt-3">
+                <a href="{% url 'login_page' %}" class="back-link">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Login
+                </a>
+            </div>
+
+            <div class="text-center mt-2">
+                <small style="color: rgba(255,255,255,0.7);">© 2026 KLE SOCIETY'S COLLEGE OF BCA GOKAK</small>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'plugins/jquery/jquery.min.js' %}"></script>
+
+    <script>
+        // Role configurations
+        const roleConfigs = {
+            '1': { 
+                icon: 'user-shield', 
+                color: '#e74c3c', 
+                title: 'Admin Sign Up', 
+                subtitle: 'Secure admin access setup',
+                fields: 'admin-fields'
+            },
+            '2': { 
+                icon: 'chalkboard-teacher', 
+                color: '#f39c12', 
+                title: 'Faculty Sign Up', 
+                subtitle: 'Faculty account creation',
+                fields: 'faculty-fields'
+            },
+            '3': { 
+                icon: 'user-graduate', 
+                color: '#3498db', 
+                title: 'Student Sign Up', 
+                subtitle: 'Student account registration',
+                fields: 'student-fields'
+            }
+        };
+
+        // Initialize role
+        function setRole(role) {
+            const config = roleConfigs[role];
+            const iconEl = document.getElementById('roleIcon');
+            iconEl.className = `fas fa-${config.icon} login-icon`;
+            iconEl.style.color = config.color;
+            document.getElementById('roleTitle').textContent = config.title;
+            document.getElementById('roleSubtitle').textContent = config.subtitle;
+            document.getElementById('user_type').value = role;
+
+            // Hide all role fields
+            Object.values(roleConfigs).forEach(r => {
+                document.getElementById(r.fields).classList.remove('active');
+            });
+            // Show current
+            document.getElementById(config.fields).classList.add('active');
+        }
+
+        // Tab switching
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                const role = this.dataset.role;
+                setRole(role);
+            });
+        });
+
+        function toggleSecretKey() {
+            const secretKey = document.getElementById('secret_key');
+            const toggle = document.querySelector('#admin-fields .password-toggle');
+            if (secretKey.type === 'password') {
+                secretKey.type = 'text';
+                toggle.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                secretKey.type = 'password';
+                toggle.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        // Password toggle
+        function togglePassword() {
+            const pwd = document.getElementById('password');
+            const toggle = document.getElementById('togglePassword');
+            if (pwd.type === 'password') {
+                pwd.type = 'text';
+                toggle.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                pwd.type = 'password';
+                toggle.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        function toggleConfirmPassword() {
+            const pwd = document.getElementById('confirm_password');
+            const toggle = document.getElementById('toggleConfirmPassword');
+            if (pwd.type === 'password') {
+                pwd.type = 'text';
+                toggle.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                pwd.type = 'password';
+                toggle.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        // Enhanced Form validation
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            let isValid = true;
+            const errors = [];
+
+            // Common validations
+            const fullName = document.getElementById('full_name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            const phone = document.getElementById('phone_number').value.replace(/\\D/g, '');
+
+            if (!fullName) { errors.push('Full Name is required'); isValid = false; }
+            if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { errors.push('Valid email is required'); isValid = false; }
+            if (password.length < 8) { errors.push('Password must be at least 8 characters'); isValid = false; }
+            if (password !== confirmPassword) { errors.push('Passwords do not match'); isValid = false; }
+            if (phone.length !== 10) { errors.push('Phone number must be 10 digits'); isValid = false; }
+
+            // Role-specific validation
+            const role = document.getElementById('user_type').value;
+            if (role === '1') { // Admin
+                if (!document.getElementById('admin_id').value.trim()) errors.push('Admin ID is required');
+                if (!document.getElementById('secret_key').value) errors.push('Secret Key is required');
+            } else if (role === '2') { // Faculty
+                if (!document.getElementById('employee_id').value.trim()) errors.push('Employee ID is required');
+                if (!document.getElementById('faculty_department').value.trim()) errors.push('Department is required');
+                if (!document.getElementById('designation').value.trim()) errors.push('Designation is required');
+            } else if (role === '3') { // Student
+                if (!document.getElementById('usn_roll_number').value.trim()) errors.push('USN/Roll Number is required');
+                if (!document.getElementById('student_department').value.trim()) errors.push('Department is required');
+                if (!document.getElementById('year_semester').value.trim()) errors.push('Year/Semester is required');
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+                alert('Please fix the following errors:\\n' + errors.join('\\n'));
+                return false;
+            }
+
+            // Loading state
+            const btn = document.getElementById('signupBtn');
+            const btnText = document.getElementById('btnText');
+            const spinner = document.getElementById('btnSpinner');
+            btn.disabled = true;
+            btnText.style.display = 'none';
+            spinner.style.display = 'inline-block';
+        });
+
+        // Real-time validation feedback
+        ['full_name', 'email', 'phone_number', 'password', 'confirm_password'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('blur', function() {
+                    this.classList.remove('is-invalid', 'is-valid');
+                    let valid = true;
+
+                    if (id === 'email' && this.value.trim() && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(this.value)) {
+                        valid = false;
+                    } else if (id === 'phone_number' && this.value.replace(/\\D/g, '').length !== 10) {
+                        valid = false;
+                    } else if (id === 'password' && this.value.length < 8) {
+                        valid = false;
+                    } else if (id === 'confirm_password' && this.value !== document.getElementById('password').value) {
+                        valid = false;
+                    }
+
+                    this.classList.toggle('is-invalid', !valid);
+                    this.classList.toggle('is-valid', valid);
+                });
+            }
+        });
+
+        // Real-time validation
+        ['first_name', 'last_name', 'email', 'password', 'confirm_password'].forEach(id => {
+            document.getElementById(id).addEventListener('input', function() {
+                this.classList.remove('is-invalid');
+            });
+        });
+
+        // Load courses and sessions (dummy for now, use Django views later)
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simulate data fetch
+            const courses = ['BCA', 'MCA', 'BSc IT']; // Replace with AJAX
+            const sessions = ['2023-2024', '2024-2025']; // Replace with AJAX
+            
+            ['course_staff', 'course_student'].forEach(id => {
+                const select = document.getElementById(id);
+                courses.forEach(course => {
+                    const opt = document.createElement('option');
+                    opt.value = course;
+                    opt.textContent = course;
+                    select.appendChild(opt);
+                });
+            });
+            
+            const sessionSelect = document.querySelector('select[name="session"]');
+            sessions.forEach(session => {
+                const opt = document.createElement('option');
+                opt.value = session;
+                opt.textContent = session;
+                sessionSelect.appendChild(opt);
+            });
+        });
+    </script>
+</body>
+</html>
+

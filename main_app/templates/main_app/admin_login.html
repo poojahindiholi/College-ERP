@@ -1,0 +1,477 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>College ERP Admin - Login</title>
+    
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="{% static 'image/favicon1.ico' %}">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="{% static 'plugins/fontawesome-free/css/all.min.css' %}">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+        
+        .login-container {
+            min-height: 100vh;
+            width: 100%;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            z-index: 1;
+        }
+        
+.left-panel {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 40%;
+            height: 100vh;
+            background: linear-gradient(180deg, #3498db 0%, #2980b9 70%, #1f6391 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 0 2rem;
+            z-index: 2;
+        }
+        
+        .left-panel h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .left-panel p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            line-height: 1.6;
+            text-align: center;
+        }
+        
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 3rem;
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+            animation: slideUp 0.8s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        
+.login-logo i {
+            font-size: 4rem;
+            color: #3498db;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .login-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 0.5rem;
+        }
+        
+        .login-subtitle {
+            color: #718096;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+        
+        .form-floating {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 1.2rem 1rem 1.2rem 3.5rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            height: 60px;
+        }
+        
+.form-control:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.15);
+            background: white;
+            transform: translateY(-2px);
+        }
+        
+        .form-floating > label {
+            padding-left: 3.5rem;
+            font-weight: 500;
+            color: #64748b;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            z-index: 2;
+            font-size: 1.2rem;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #94a3b8;
+            font-size: 1.2rem;
+            z-index: 2;
+            transition: color 0.2s;
+        }
+        
+.password-toggle:hover {
+            color: #3498db;
+        }
+        
+        .form-check {
+            margin-bottom: 1.5rem;
+            padding-left: 0;
+        }
+        
+        .form-check-input {
+            margin-left: 0;
+            margin-right: 0.75rem;
+            width: 1.3em;
+            height: 1.3em;
+        }
+        
+        .form-check-label {
+            font-weight: 500;
+            cursor: pointer;
+            color: #4a5568;
+        }
+        
+.btn-login {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            border: none;
+            border-radius: 16px;
+            padding: 1.2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            width: 100%;
+            height: 60px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(52, 152, 219, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(52, 152, 219, 0.5);
+            color: white;
+        }
+        
+        .btn-login:active {
+            transform: translateY(-1px);
+        }
+        
+.forgot-password {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .forgot-password:hover {
+            color: #2980b9;
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            background: linear-gradient(135deg, #fed7d7 0%, #feb2b2 100%);
+            border: 1px solid #fc8181;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            color: #742a2a;
+            font-weight: 500;
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        .login-footer {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+            color: #a0aec0;
+            font-size: 0.9rem;
+        }
+        
+        /* Animations */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .left-panel {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .left-panel {
+                position: relative;
+                width: 100%;
+                height: 40vh;
+                padding: 2rem 1rem;
+            }
+            
+            .login-card {
+                margin-top: 2rem;
+                max-width: 95%;
+                padding: 2rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .left-panel h1 {
+                font-size: 2.5rem;
+            }
+            
+            .login-card {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Left Panel (Hidden on Mobile) -->
+        <div class="left-panel">
+            <h1>Admin Dashboard</h1>
+            <p>Welcome to the central management hub for your College ERP system. Access comprehensive administrative controls and analytics.</p>
+        </div>
+        
+        <!-- Login Card -->
+        <div class="login-card">
+            <div class="login-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h2 class="login-title">College ERP Admin</h2>
+                <p class="login-subtitle">Secure Admin Login</p>
+            </div>
+            
+            <!-- Error Messages (Demo/Production ready) -->
+            {% if messages %}
+                {% for message in messages %}
+                    {% if message.tags == 'error' %}
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            {{ message }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+            
+            <!-- Login Form -->
+            <form id="adminLoginForm" action="/doLogin/" method="post" novalidate>
+                {% csrf_token %}
+                
+                <div class="form-floating">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" required>
+                    <label for="email">Email Address</label>
+                </div>
+                
+                <div class="form-floating">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
+                    <label for="password">Password</label>
+                    <i class="fas fa-eye password-toggle" id="togglePassword" onclick="togglePassword()"></i>
+                </div>
+                
+                <div class="form-check d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1">
+                        <label class="form-check-label ms-2 mb-0" for="remember">
+                            Remember Me
+                        </label>
+                    </div>
+                    <a href="{% url 'password_reset' %}" class="forgot-password">
+                        Forgot Password?
+                    </a>
+                </div>
+                
+                <button type="submit" class="btn-login" id="loginBtn">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    Sign In to Admin
+                </button>
+            </form>
+            
+            <!-- Demo Credentials (Remove in Production) -->
+            <div class="text-center mt-3 p-3 bg-light rounded-3">
+                <small class="text-muted">
+                    <strong>Real Admin Creds:</strong><br>
+                    Email: admin@admin.com<br>
+                    Password: Try 'admin123' or check DB
+                </small>
+                <details class="mt-2">
+                    <summary>Other admins</summary>
+                    <div class="mt-2 small">
+                        asnmajidali@gmail.com<br>
+                        ansmajidali@gmail.com
+                    </div>
+                </details>
+            </div>
+            
+            <div class="login-footer text-center">
+                <small>&copy; 2024 College ERP Admin. All rights reserved.</small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Password toggle functionality
+        function togglePassword() {
+            const passwordField = document.getElementById('password');
+            const toggleIcon = document.getElementById('togglePassword');
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+        
+        // Form validation and submission
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            
+            // Reset previous errors
+            document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+            
+            let isValid = true;
+            
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                document.getElementById('email').classList.add('is-invalid');
+                isValid = false;
+            }
+            
+            // Password validation
+            if (password.length < 6) {
+                document.getElementById('password').classList.add('is-invalid');
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                // Shake animation on button
+                loginBtn.style.animation = 'shake 0.5s ease-in-out';
+                setTimeout(() => {
+                    loginBtn.style.animation = '';
+                }, 500);
+                return false;
+            }
+            
+            // Loading state
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Signing In...';
+            loginBtn.disabled = true;
+        });
+        
+        // Input animations
+        document.querySelectorAll('.form-control').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // Remember me persistence
+        if (localStorage.getItem('rememberMe') === 'true') {
+            document.getElementById('remember').checked = true;
+        }
+        
+        document.getElementById('remember').addEventListener('change', function() {
+            localStorage.setItem('rememberMe', this.checked);
+        });
+    </script>
+</body>
+</html>
+

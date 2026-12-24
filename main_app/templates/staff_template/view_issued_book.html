@@ -1,0 +1,85 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}View Issued Books{% endblock page_title %}
+{% block content %}
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-dark">
+                    <div class="card-header">
+                        <h3 class="card-title">Issued Books</h3>
+                    </div>
+                    <div class="card-body">
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Book Name</th>
+                                        <th>ISBN</th>
+                                        <th>Borrower</th>
+                                        <th>Type</th>
+                                        <th>Issued Date</th>
+                                        <th>Expiry Date</th>
+                                        <th>Fine (Rs.)</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for issued in issued_books %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>{{ issued.book.name|default:"N/A" }}</td>
+                                        <td>{{ issued.isbn }}</td>
+                                        <td>{{ issued.borrower_name }}</td>
+                                        <td>
+                                            {% if issued.student %}Student{% elif issued.staff %}Staff{% else %}N/A{% endif %}
+                                        </td>
+                                        <td>{{ issued.issued_date }}</td>
+                                        <td>{{ issued.expiry_date }}</td>
+                                        <td>
+                                            {% if issued.fine > 0 %}
+                                                <span class="text-danger">{{ issued.fine }}</span>
+                                            {% else %}
+                                                <span class="text-success">0</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-warning">{{ issued.status }}</span>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'return_book' issued.id %}" class="btn btn-sm btn-success" onclick="return confirm('Confirm book return?');">
+                                                <i class="fas fa-undo"></i> Return
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="10" class="text-center">No books issued yet.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock content %}
+

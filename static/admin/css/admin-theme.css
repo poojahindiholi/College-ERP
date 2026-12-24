@@ -1,0 +1,6 @@
+/* Admin Theme - Colors matching login page auth-theme.css */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --primary: #3498db;
+  --primary-dark

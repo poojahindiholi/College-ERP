@@ -1,0 +1,144 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+
+<section class="content">
+  <div class="container-fluid">
+    <!-- Student Info Card -->
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card card-primary">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-user-graduate"></i> {{ student.admin.first_name }} {{ student.admin.last_name }}</h3>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-3">
+                <strong>USN:</strong> {{ student.usn|default:"N/A" }}
+              </div>
+              <div class="col-md-3">
+                <strong>Course:</strong> {{ student.course.name|default:"N/A" }}
+              </div>
+              <div class="col-md-3">
+                <strong>Session:</strong> {{ student.session_str|default:student.session|default:"N/A" }}
+              </div>
+              <div class="col-md-3">
+                <strong>CGPA:</strong> <span class="badge badge-success badge-lg">{{ cgpa|floatformat:2 }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Table --> 
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card card-dark">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-table"></i> Subject-wise Results</h3>
+            <div class="card-tools">
+              <a href="{% url 'student_grade_card' %}" class="btn btn-info btn-sm">
+                <i class="fas fa-id-card"></i> Grade Card
+              </a>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Subject Code</th>
+                  <th>Subject Name</th>
+                  <th>Internal Marks</th>
+                  <th>External Marks</th>
+                  <th>Total</th>
+                  <th>Grade</th>
+                  <th>Result</th>
+                </tr>
+                </thead>
+                <tbody>
+                  {% for result in results %}
+                  <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ result.subject_code }}</td>
+                    <td><strong>{{ result.subject_name }}</strong></td>
+                    <td>{{ result.internal }}</td>
+                    <td>{{ result.external }}</td>
+                    <td><strong>{{ result.total }}</strong></td>
+                    <td>
+                      <span class="badge badge-{% if result.grade == 'F' %}danger{% elif result.grade == 'A+' or result.grade == 'A' %}success{% elif result.grade == 'B+' %}warning{% else %}primary{% endif %}">
+                        {{ result.grade }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge badge-success">{{ result.result|default:"Pass" }}</span>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Card -->
+    <div class="row">
+      <div class="col-md-4">
+        <div class="card card-success">
+          <div class="card-header">
+            <h3 class="card-title">Overall Summary</h3>
+          </div>
+          <div class="card-body">
+            <div class="info-box">
+              <span class="info-box-icon bg-success elevation-1">
+                <i class="fas fa-chart-line"></i>
+              </span>
+              <div class="info-box-content">
+                <span class="info-box-text">Overall Percentage</span>
+                <span class="info-box-number">{{ overall_percentage|floatformat:0 }}%</span>
+              </div>
+            </div>
+            <div class="info-box">
+              <span class="info-box-icon bg-primary elevation-1">
+                <i class="fas fa-graduation-cap"></i>
+              </span>
+              <div class="info-box-content">
+                <span class="info-box-text">CGPA</span>
+                <span class="info-box-number">{{ cgpa|floatformat:2 }}</span>
+              </div>
+            </div>
+            <div class="info-box">
+              <span class="info-box-icon bg-info elevation-1">
+                <i class="fas fa-trophy"></i>
+              </span>
+              <div class="info-box-content">
+                <span class="info-box-text">Semester Rank</span>
+                <span class="info-box-number">#{{ semester_rank }}</span>
+              </div>
+            </div>
+            <div class="info-box">
+              <span class="info-box-icon bg-warning elevation-1">
+                <i class="fas fa-calendar-check"></i>
+              </span>
+              <div class="info-box-content">
+                <span class="info-box-text">Attendance</span>
+                <span class="info-box-number">{{ attendance_pct }}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Always show results (demo if empty) -->
+    {% comment %} Empty state removed - demo always shown {% endcomment %}
+  </div>
+</section>
+
+{% endblock content %}
+

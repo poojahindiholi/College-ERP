@@ -1,0 +1,76 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<section class="content">
+    <div class="container-fluid">
+        <!-- Summary Cards -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card bg-danger text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ critical_count }}</h3>
+                        <p class="mb-0">Critical Alerts</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-warning">
+                    <div class="card-body text-center">
+                        <h3>{{ high_count }}</h3>
+                        <p class="mb-0">High Alerts</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ total_alerts }}</h3>
+                        <p class="mb-0">Total Active Alerts</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts List -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-bell"></i> My Alerts</h3>
+            </div>
+            <div class="card-body">
+                {% if alerts %}
+                    {% for alert in alerts %}
+                    <div class="alert alert-{% if alert.severity == 'critical' %}danger{% elif alert.severity == 'high' %}warning{% elif alert.severity == 'medium' %}info{% else %}success{% endif %} d-flex align-items-start">
+                        <div class="flex-grow-1">
+                            <h5 class="alert-heading">{{ alert.title }}</h5>
+                            <p class="mb-1">{{ alert.message }}</p>
+                            <small class="text-muted">
+                                <strong>Type:</strong> {{ alert.get_alert_type_display }} |
+                                <strong>Subject:</strong> {{ alert.subject.name|default:"Overall" }} |
+                                <strong>Severity:</strong> {{ alert.severity|upper }} |
+                                <strong>Created:</strong> {{ alert.created_at|date:"Y-m-d" }}
+                            </small>
+                            {% if alert.recommendation %}
+                            <hr>
+                            <p class="mb-0"><strong>Recommendation:</strong> {{ alert.recommendation }}</p>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'alert_detail' alert.id %}" class="btn btn-sm btn-outline-dark ml-3">
+                            Details
+                        </a>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-check-circle fa-3x mb-3 text-success"></i>
+                        <h4>No Active Alerts</h4>
+                        <p>You're doing great! No alerts at this time.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}
+

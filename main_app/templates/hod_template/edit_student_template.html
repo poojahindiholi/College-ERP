@@ -1,0 +1,59 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}{{page_title}}{% endblock page_title %}
+
+{% block content %}
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <!-- general form elements -->
+                <div class="card card-dark">
+                    <div class="card-header">
+                        <h3 class="card-title">{{page_title}}</h3>
+                    </div>
+                    {% include "main_app/form_template.html" with messages=messages  form=form button_text="Update Student"%}
+                </div>
+                <!-- /.card -->
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}
+{% block custom_js %}
+<script>
+    function loadSubjectsByCourse(courseId, selectedSubjects = []) {
+        var $subjects = $("#id_subjects");
+        $subjects.empty();
+        if (!courseId) return;
+        $.ajax({
+            url: "{% url 'get_subjects_by_course' %}",
+            type: 'POST',
+            data: {course_id: courseId, csrfmiddlewaretoken: '{{ csrf_token }}'},
+            success: function(data) {
+                $.each(data, function(index, subject) {
+                    var selected = selectedSubjects.includes(subject.id) ? ' selected' : '';
+                    $subjects.append('<option value="' + subject.id + '"' + selected + '>' + subject.name + '</option>');
+                });
+            }
+        });
+    }
+    $(document).ready(function(){
+        var initialCourse = $("#id_course").val();
+        var selectedSubjects = [];
+        {% for subject in form.instance.subjects.all %}
+        selectedSubjects.push({{ subject.id }});
+        {% endfor %}
+        if (initialCourse) {
+            loadSubjectsByCourse(initialCourse, selectedSubjects);
+        }
+
+        $("#id_course").change(function(){
+            var courseId = $(this).val();
+            loadSubjectsByCourse(courseId);
+        });
+    });
+</script>
+{% endblock custom_js %}

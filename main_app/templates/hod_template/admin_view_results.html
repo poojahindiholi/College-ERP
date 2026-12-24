@@ -1,0 +1,117 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+
+<section class="content">
+  <div class="container-fluid">
+    <!-- Filters -->
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card card-primary">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-filter"></i> Filter Results</h3>
+          </div>
+          <div class="card-body">
+            <form method="get" class="form-inline">
+              <div class="form-group mr-3 mb-2">
+                <label for="course" class="mr-2">Course:</label>
+                <select name="course" id="course" class="form-control" onchange="this.form.submit()">
+                  <option value="">All Courses</option>
+                  {% for course in courses %}
+                  <option value="{{ course.id }}" {% if selected_course == course.id|stringformat:"s" %}selected{% endif %}>
+                    {{ course.name }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-group mr-3 mb-2">
+                <label for="student_id" class="mr-2">Student:</label>
+                <select name="student_id" id="student_id" class="form-control" onchange="this.form.submit()">
+                  <option value="">All Students</option>
+                  {% for student in students %}
+                  <option value="{{ student.id }}" {% if selected_student == student.id|stringformat:"s" %}selected{% endif %}>
+                    {{ student.admin.first_name }} {{ student.admin.last_name }} ({{ student.usn|default:"N/A" }})
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <a href="{% url 'admin_view_results' %}" class="btn btn-secondary mb-2">
+                <i class="fas fa-undo"></i> Reset
+              </a>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card card-dark">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-table"></i> Student Results</h3>
+            <div class="card-tools">
+              <span class="badge badge-light">{{ result_rows|length }} records</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>USN</th>
+                    <th>Course</th>
+                    <th>Subject</th>
+                    <th>Test (30)</th>
+                    <th>Exam (70)</th>
+                    <th>Total (100)</th>
+                    <th>Grade</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in result_rows %}
+                  <tr>
+                    <td><strong>{{ row.student.admin.first_name }} {{ row.student.admin.last_name }}</strong></td>
+                    <td>{{ row.student.usn|default:"N/A" }}</td>
+                    <td>{{ row.student.course.name|default:"N/A" }}</td>
+                    <td>{{ row.subject.name }}</td>
+                    <td>{{ row.test|floatformat:1 }}</td>
+                    <td>{{ row.exam|floatformat:1 }}</td>
+                    <td><strong>{{ row.total|floatformat:1 }}</strong></td>
+                    <td>
+                      <span class="badge badge-{% if row.grade == 'F' %}danger{% elif row.grade == 'A+' or row.grade == 'A' %}success{% elif row.grade == 'B' or row.grade == 'C' %}primary{% else %}warning{% endif %}">
+                        {{ row.grade }}
+                      </span>
+                    </td>
+                    <td>
+                      {% if row.pass %}
+                        <span class="badge badge-success">PASS</span>
+                      {% else %}
+                        <span class="badge badge-danger">FAIL</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr>
+                    <td colspan="9" class="text-center text-muted">
+                      <i class="fas fa-folder-open fa-2x mb-2"></i><br>
+                      No Results Available
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock content %}
+

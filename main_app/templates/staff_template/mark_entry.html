@@ -1,0 +1,171 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+{% block content %}
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card card-dark">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-plus-circle"></i> {{ page_title }}</h3>
+          </div>
+          <form method="POST" id="markEntryForm">
+            {% csrf_token %}
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Subject</label>
+                    <select name="subject" class="form-control" id="subject-select" required>
+                      <option value="">---- Select Subject ----</option>
+                      {% for subject in subjects %}
+                        <option value="{{ subject.id }}">{{ subject.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Session Year</label>
+                    <select name="session" class="form-control" id="session-select">
+                      <option value="">---- Select Session ----</option>
+                      {% for session in sessions %}
+                        <option value="{{ session.id }}">{{ session }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Student USN / ID</label>
+                    <input type="text" class="form-control" id="student-search" placeholder="Enter USN or Student ID">
+                    <button type="button" id="fetch-student-btn" class="btn btn-info btn-sm mt-2">
+                      <i class="fas fa-search"></i> Fetch Student
+                    </button>
+                  </div>
+                </div>
+                <div class="col-md-8">
+                  <div id="student-info" class="alert alert-success d-none">
+                    <strong>Student Found:</strong> <span id="student-name"></span> |
+                    <strong>USN:</strong> <span id="student-usn"></span> |
+                    <strong>Course:</strong> <span id="student-course"></span>
+                    <input type="hidden" name="student" id="student-id-input">
+                  </div>
+                  <div id="student-not-found" class="alert alert-danger d-none">
+                    Student not found. Please check the USN/ID.
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>Exam Type</label>
+                    <select name="exam_type" class="form-control" required>
+                      <option value="">---- Select ----</option>
+                      <option value="Internal">Internal</option>
+                      <option value="External">External</option>
+                      <option value="Assignment">Assignment</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>Marks Obtained</label>
+                    <input type="number" name="marks_obtained" class="form-control" min="0" step="0.01" placeholder="0.00" required>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>Max Marks</label>
+                    <input type="number" name="max_marks" class="form-control" min="1" step="0.01" value="100.00" required>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>Semester</label>
+                    <input type="number" name="semester" class="form-control" min="1" max="12" placeholder="1" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Save Marks
+              </button>
+              <a href="{% url 'view_marks' %}" class="btn btn-secondary">
+                <i class="fas fa-list"></i> View All Marks
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock content %}
+
+{% block custom_js %}
+<script>
+$(document).ready(function() {
+  // Fetch student by USN/ID
+  $('#fetch-student-btn').click(function() {
+    var query = $('#student-search').val().trim();
+    if (!query) {
+      alert('Please enter a USN or Student ID');
+      return;
+    }
+
+    $.ajax({
+      url: '{% url "get_student_by_usn" %}',
+      type: 'POST',
+      data: {
+        query: query,
+        csrfmiddlewaretoken: '{{ csrf_token }}'
+      },
+      success: function(response) {
+        if (response.found) {
+          $('#student-name').text(response.name);
+          $('#student-usn').text(response.usn);
+          $('#student-course').text(response.course);
+          $('#student-id-input').val(response.id);
+          $('#student-info').removeClass('d-none');
+          $('#student-not-found').addClass('d-none');
+        } else {
+          $('#student-info').addClass('d-none');
+          $('#student-not-found').removeClass('d-none');
+        }
+      },
+      error: function() {
+        alert('Error fetching student data');
+      }
+    });
+  });
+
+  // Form validation
+  $('#markEntryForm').submit(function(e) {
+    var studentId = $('#student-id-input').val();
+    if (!studentId) {
+      e.preventDefault();
+      alert('Please fetch and select a student first.');
+      return false;
+    }
+
+    var marksObtained = parseFloat($('input[name="marks_obtained"]').val());
+    var maxMarks = parseFloat($('input[name="max_marks"]').val());
+    if (marksObtained > maxMarks) {
+      e.preventDefault();
+      alert('Marks obtained cannot exceed maximum marks.');
+      return false;
+    }
+  });
+});
+</script>
+{% endblock custom_js %}
+

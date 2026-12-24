@@ -1,0 +1,176 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+{% block content %}
+
+<section class="content">
+  <div class="container-fluid">
+    <!-- Student Info Card -->
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card card-primary">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-user-graduate"></i> {{ student.admin.first_name }} {{ student.admin.last_name }}</h3>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-3">
+                <strong>USN:</strong> {{ student.usn|default:"N/A" }}
+              </div>
+              <div class="col-md-3">
+                <strong>Course:</strong> {{ student.course.name|default:"N/A" }}
+              </div>
+              <div class="col-md-3">
+                <strong>Session:</strong> {{ student.session|default:"N/A" }}
+              </div>
+              <div class="col-md-3">
+                <strong>CGPA:</strong> <span class="badge badge-success badge-lg">{{ cgpa|floatformat:2 }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subject-wise Results -->
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card card-dark">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-table"></i> Subject-wise Results</h3>
+            <div class="card-tools">
+              <a href="{% url 'generate_report_card_pdf' %}" class="btn btn-info btn-sm">
+                <i class="fas fa-file-pdf"></i> Download Report Card
+              </a>
+              <a href="{% url 'performance_analysis' %}" class="btn btn-success btn-sm">
+                <i class="fas fa-chart-bar"></i> Performance Analysis
+              </a>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th>Internal</th>
+                    <th>External</th>
+                    <th>Assignment</th>
+                    <th>Total</th>
+                    <th>Max</th>
+                    <th>%</th>
+                    <th>Grade</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for result in subject_results %}
+                  <tr>
+                    <td><strong>{{ result.subject.name }}</strong></td>
+                    <td>
+                      {% if result.internal %}
+                        {{ result.internal.marks_obtained }}/{{ result.internal.max_marks }}
+                      {% else %}
+                        <span class="text-muted">-</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if result.external %}
+                        {{ result.external.marks_obtained }}/{{ result.external.max_marks }}
+                      {% else %}
+                        <span class="text-muted">-</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if result.assignment %}
+                        {{ result.assignment.marks_obtained }}/{{ result.assignment.max_marks }}
+                      {% else %}
+                        <span class="text-muted">-</span>
+                      {% endif %}
+                    </td>
+                    <td><strong>{{ result.total_obtained }}</strong></td>
+                    <td><strong>{{ result.total_max }}</strong></td>
+                    <td>{{ result.percentage }}%</td>
+                    <td>
+                      <span class="badge badge-{% if result.grade == 'F' %}danger{% elif result.grade == 'A+' or result.grade == 'A' %}success{% elif result.grade == 'B' or result.grade == 'C' %}primary{% else %}warning{% endif %}">
+                        {{ result.grade }}
+                      </span>
+                    </td>
+                    <td>
+                      {% if result.pass %}
+                        <span class="badge badge-success">PASS</span>
+                      {% else %}
+                        <span class="badge badge-danger">FAIL</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr>
+                    <td colspan="9" class="text-center text-muted">No marks available.</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Marks Detail -->
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card">
+          <div class="card-header bg-secondary">
+            <h3 class="card-title">All Marks Detail</h3>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Subject</th>
+                    <th>Exam Type</th>
+                    <th>Marks</th>
+                    <th>Max</th>
+                    <th>%</th>
+                    <th>Grade</th>
+                    <th>Semester</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for mark in marks %}
+                  <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ mark.subject.name }}</td>
+                    <td><span class="badge badge-info">{{ mark.exam_type }}</span></td>
+                    <td>{{ mark.marks_obtained }}</td>
+                    <td>{{ mark.max_marks }}</td>
+                    <td>{{ mark.percentage }}%</td>
+                    <td>
+                      <span class="badge badge-{% if mark.grade == 'F' %}danger{% elif mark.grade == 'A+' or mark.grade == 'A' %}success{% elif mark.grade == 'B' or mark.grade == 'C' %}primary{% else %}warning{% endif %}">
+                        {{ mark.grade }}
+                      </span>
+                    </td>
+                    <td>{{ mark.semester|default:"N/A" }}</td>
+                    <td>{{ mark.created_at|date:"Y-m-d" }}</td>
+                  </tr>
+                  {% empty %}
+                  <tr>
+                    <td colspan="9" class="text-center text-muted">No marks found.</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock content %}
+

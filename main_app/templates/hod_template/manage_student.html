@@ -1,0 +1,80 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}{{page_title}}{% endblock page_title %}
+
+{% block content %}
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">{{page_title}}</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body" style="overflow-x: auto; overflow-y: auto; max-height: 600px;">
+                        <table id="example2" class="table table-bordered table-hover" style="min-width: 800px;">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Gender</th>
+                                    <th>Course</th>
+                                    <th>Avatar</th>
+                                    <th>Present %</th>
+                                    <th>Absent %</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in students %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{item.user.last_name}}, {{item.user.first_name}}</td>
+                                    <td>{{item.user.email}}</td>
+                                    <td>{{item.user.gender}}</td>
+                                    <td>{{item.student.course.name}}</td>
+                                    <td>
+                                        {% if item.user.profile_pic %}
+                                        <img class="img img-fluid mb-2" height="56" width="56"
+                                            src="{{item.user.profile_pic.url}}" alt="">
+                                        {% else %}
+                                        <span class="badge badge-secondary">No Image</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if item.percent_present >= 75 %}
+                                            <span class="badge badge-success">{{item.percent_present}}%</span>
+                                        {% elif item.percent_present >= 50 %}
+                                            <span class="badge badge-warning">{{item.percent_present}}%</span>
+                                        {% else %}
+                                            <span class="badge badge-danger">{{item.percent_present}}%</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if item.percent_absent >= 50 %}
+                                            <span class="badge badge-danger">{{item.percent_absent}}%</span>
+                                        {% elif item.percent_absent >= 25 %}
+                                            <span class="badge badge-warning">{{item.percent_absent}}%</span>
+                                        {% else %}
+                                            <span class="badge badge-success">{{item.percent_absent}}%</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'view_student_attendance' item.student.id %}" class="btn btn-primary btn-sm">View Attendance</a>
+                                        <a href="{% url 'edit_student' item.student.id %}" class="btn btn-info btn-sm">Edit</a>
+                                        <a href="{% url 'delete_student' item.student.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure about this ?')">Delete</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}

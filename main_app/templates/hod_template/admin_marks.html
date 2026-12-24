@@ -1,0 +1,125 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+{% block content %}
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card card-dark">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-shield-alt"></i> {{ page_title }}</h3>
+            <div class="card-tools">
+              <a href="{% url 'export_marks_excel' %}?{{ request.GET.urlencode }}" class="btn btn-success btn-sm">
+                <i class="fas fa-file-excel"></i> Export Excel
+              </a>
+              <a href="{% url 'add_mark' %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> Add Marks
+              </a>
+            </div>
+          </div>
+          <div class="card-body">
+            <form method="GET" class="mb-3">
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    {{ filter_form.student.label_tag }}
+                    {{ filter_form.student }}
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    {{ filter_form.subject.label_tag }}
+                    {{ filter_form.subject }}
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group">
+                    {{ filter_form.semester.label_tag }}
+                    {{ filter_form.semester }}
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group">
+                    {{ filter_form.exam_type.label_tag }}
+                    {{ filter_form.exam_type }}
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group">
+                    <label>&nbsp;</label><br>
+                    <button type="submit" class="btn btn-info btn-block">
+                      <i class="fas fa-filter"></i> Filter
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <div class="table-responsive" style="overflow-x: auto;">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>USN</th>
+                    <th>Subject</th>
+                    <th>Exam Type</th>
+                    <th>Marks</th>
+                    <th>Max</th>
+                    <th>%</th>
+                    <th>Grade</th>
+                    <th>Sem</th>
+                    <th>Session</th>
+                    <th>Entered By</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for mark in marks %}
+                  <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ mark.student.admin.first_name }} {{ mark.student.admin.last_name }}</td>
+                    <td>{{ mark.student.usn|default:"N/A" }}</td>
+                    <td>{{ mark.subject.name }}</td>
+                    <td><span class="badge badge-info">{{ mark.exam_type }}</span></td>
+                    <td>{{ mark.marks_obtained }}</td>
+                    <td>{{ mark.max_marks }}</td>
+                    <td>{{ mark.percentage }}%</td>
+                    <td>
+                      <span class="badge badge-{% if mark.grade == 'F' %}danger{% elif mark.grade == 'A+' or mark.grade == 'A' %}success{% elif mark.grade == 'B' or mark.grade == 'C' %}primary{% else %}warning{% endif %}">
+                        {{ mark.grade }}
+                      </span>
+                    </td>
+                    <td>{{ mark.semester|default:"N/A" }}</td>
+                    <td>{{ mark.session|default:"N/A" }}</td>
+                    <td>{{ mark.entered_by.admin.first_name|default:"N/A" }}</td>
+                    <td>{{ mark.created_at|date:"Y-m-d" }}</td>
+                    <td>
+                      <a href="{% url 'edit_mark' mark.id %}" class="btn btn-warning btn-sm">
+                        <i class="fas fa-edit"></i>
+                      </a>
+                      <a href="{% url 'delete_mark' mark.id %}" class="btn btn-danger btn-sm">
+                        <i class="fas fa-trash"></i>
+                      </a>
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr>
+                    <td colspan="14" class="text-center text-muted">No marks found.</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock content %}
+

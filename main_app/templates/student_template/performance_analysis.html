@@ -1,0 +1,171 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+{% block content %}
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+<div class="erpnext-card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-chart-bar"></i> {{ page_title }}</h3>
+            <div class="card-tools">
+              <a href="{% url 'student_marks_view' %}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Back to Marks
+              </a>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+<div class="col-md-6">
+                <div class="erpnext-card">
+                  <div class="card-header">
+                    <h3 class="card-title">Percentage by Subject & Exam</h3>
+                  </div>
+                  <div class="card-body">
+                    <canvas id="performanceBarChart" style="min-height: 300px;"></canvas>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="erpnext-card">
+                  <div class="card-header">
+                    <h3 class="card-title">Grade Distribution</h3>
+                  </div>
+                  <div class="card-body">
+                    <canvas id="gradePieChart" style="min-height: 300px;"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row mt-4">
+              <div class="col-md-12">
+                <div class="erpnext-card">
+                  <div class="card-header">
+                    <h3 class="card-title">Performance Trend</h3>
+                  </div>
+                  <div class="card-body">
+                    <canvas id="performanceLineChart" style="min-height: 300px;"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock content %}
+
+{% block custom_js %}
+<script src="{% static 'plugins/chart.js/Chart.min.js' %}"></script>
+<script>
+$(document).ready(function() {
+  // Fetch chart data
+  $.ajax({
+    url: '{% url "student_performance_chart" %}',
+    type: 'GET',
+    success: function(response) {
+      var labels = response.labels;
+      var data = response.data;
+
+      // Bar Chart - Percentage by Subject
+      var ctxBar = document.getElementById('performanceBarChart').getContext('2d');
+      new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Percentage (%)',
+            data: data,
+backgroundColor: 'rgba(52, 152, 219, 0.7)',
+            borderColor: 'rgba(52, 152, 219, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            yAxes: [{
+              ticks: { beginAtZero: true, max: 100 },
+              scaleLabel: { display: true, labelString: 'Percentage (%)' }
+            }]
+          }
+        }
+      });
+
+      // Grade Distribution (Pie)
+      var gradeCounts = {};
+      data.forEach(function(pct) {
+        var grade;
+        if (pct >= 90) grade = 'A+';
+        else if (pct >= 80) grade = 'A';
+        else if (pct >= 70) grade = 'B';
+        else if (pct >= 60) grade = 'C';
+        else if (pct >= 50) grade = 'D';
+        else if (pct >= 40) grade = 'E';
+        else grade = 'F';
+        gradeCounts[grade] = (gradeCounts[grade] || 0) + 1;
+      });
+
+      var ctxPie = document.getElementById('gradePieChart').getContext('2d');
+      new Chart(ctxPie, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(gradeCounts),
+          datasets: [{
+            data: Object.values(gradeCounts),
+backgroundColor: [
+              '#27ae60', '#17a2b8', '#f39c12', '#3498db', '#e74c3c', '#6f42c1', '#fd7e14'
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          legend: { position: 'bottom' }
+        }
+      });
+
+      // Line Chart - Trend
+      var ctxLine = document.getElementById('performanceLineChart').getContext('2d');
+      new Chart(ctxLine, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Performance Trend (%)',
+            data: data,
+fill: false,
+            borderColor: '#3498db',
+            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+            pointBackgroundColor: '#3498db',
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            yAxes: [{
+              ticks: { beginAtZero: true, max: 100 },
+              scaleLabel: { display: true, labelString: 'Percentage (%)' }
+            }]
+          }
+        }
+      });
+    },
+    error: function() {
+      $('#performanceBarChart').parent().html('<p class="text-muted text-center">No data available for charts.</p>');
+      $('#gradePieChart').parent().html('<p class="text-muted text-center">No data available for charts.</p>');
+      $('#performanceLineChart').parent().html('<p class="text-muted text-center">No data available for charts.</p>');
+    }
+  });
+});
+</script>
+{% endblock custom_js %}
+

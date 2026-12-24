@@ -1,0 +1,95 @@
+{% extends 'main_app/base.html' %}
+{% block title %}Grade Card{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+  <section class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6">
+          <h1>{{ page_title }}</h1>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="content">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-md-8">
+          <div class="erpnext-card">
+            <div class="card-header">
+              <h3 class="card-title">Semester Grade Sheet</h3>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th>Subject</th>
+                      <th>Test (30)</th>
+                      <th>Exam (70)</th>
+                      <th>Total</th>
+                      <th>SGPA</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for result in results %}
+                    <tr>
+                      <td>{{ result.subject.name }}</td>
+                      <td>{{ result.test|floatformat:1 }}</td>
+                      <td>{{ result.exam|floatformat:1 }}</td>
+                      <td>{{ result.test|add:result.exam|floatformat:1 }}</td>
+                      <td>{{ result.sgpa|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                      <td colspan="5" class="text-center">No results available</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="erpnext-card">
+            <div class="card-header">
+              <h3 class="card-title">CGPA Summary</h3>
+            </div>
+            <div class="card-body">
+              <div class="info-box">
+                <span class="info-box-icon bg-success elevation-1">
+                  <i class="fas fa-chart-line"></i>
+                </span>
+                <div class="info-box-content">
+                  <span class="info-box-text">Cumulative CGPA</span>
+                  <span class="info-box-number">{{ cgpa|floatformat:2 }}</span>
+                </div>
+              </div>
+              <div class="text-center mt-3">
+                <button class="btn btn-success btn-block" onclick="printGradeCard()">
+                  <i class="fas fa-print"></i> Print Grade Card
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+function printGradeCard() {
+  window.print();
+}
+</script>
+<style>
+@media print {
+  .card-header, .btn { display: none !important; }
+  .info-box { page-break-inside: avoid; }
+}
+</style>
+{% endblock %}
+

@@ -1,0 +1,96 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+{% block content %}
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-8 offset-md-2">
+        <div class="card card-warning">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-edit"></i> {{ page_title }}</h3>
+          </div>
+          <form method="POST">
+            {% csrf_token %}
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Student</label>
+                    <input type="text" class="form-control" value="{{ mark.student.admin.first_name }} {{ mark.student.admin.last_name }} ({{ mark.student.usn|default:'N/A' }})" readonly>
+                    <input type="hidden" name="student" value="{{ mark.student.id }}">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Subject</label>
+                    <select name="subject" class="form-control" required>
+                      {% for subject in form.fields.subject.queryset %}
+                        <option value="{{ subject.id }}" {% if subject.id == mark.subject.id %}selected{% endif %}>{{ subject.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>Exam Type</label>
+                    <select name="exam_type" class="form-control" required>
+                      <option value="Internal" {% if mark.exam_type == 'Internal' %}selected{% endif %}>Internal</option>
+                      <option value="External" {% if mark.exam_type == 'External' %}selected{% endif %}>External</option>
+                      <option value="Assignment" {% if mark.exam_type == 'Assignment' %}selected{% endif %}>Assignment</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>Marks Obtained</label>
+                    <input type="number" name="marks_obtained" class="form-control" min="0" step="0.01" value="{{ mark.marks_obtained }}" required>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>Max Marks</label>
+                    <input type="number" name="max_marks" class="form-control" min="1" step="0.01" value="{{ mark.max_marks }}" required>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>Semester</label>
+                    <input type="number" name="semester" class="form-control" min="1" max="12" value="{{ mark.semester }}" required>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Session</label>
+                    <select name="session" class="form-control">
+                      <option value="">---- Select Session ----</option>
+                      {% for session in form.fields.session.queryset %}
+                        <option value="{{ session.id }}" {% if mark.session and session.id == mark.session.id %}selected{% endif %}>{{ session }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <button type="submit" class="btn btn-warning">
+                <i class="fas fa-save"></i> Update Marks
+              </button>
+              <a href="{% url 'view_marks' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock content %}
+

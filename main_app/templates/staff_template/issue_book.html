@@ -1,0 +1,82 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}Issue Book{% endblock page_title %}
+{% block content %}
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-dark">
+                    <div class="card-header">
+                        <h3 class="card-title">Issue Book</h3>
+                    </div>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="card-body">
+                            {% if messages %}
+                                {% for message in messages %}
+                                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                            <div class="form-group">
+                                {{ form.borrower_type.label_tag }}
+                                {{ form.borrower_type }}
+                            </div>
+                            <div class="form-group">
+                                {{ form.book.label_tag }}
+                                {{ form.book }}
+                            </div>
+                            <div class="form-group">
+                                {{ form.borrower.label_tag }}
+                                {{ form.borrower }}
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary btn-block">Issue Book</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+// Dynamic borrower dropdown based on borrower type
+const borrowerTypeSelect = document.getElementById('id_borrower_type');
+const borrowerSelect = document.getElementById('id_borrower');
+
+function updateBorrowers() {
+    const type = borrowerTypeSelect.value;
+    borrowerSelect.innerHTML = '<option value="">Loading...</option>';
+    
+    if (!type) {
+        borrowerSelect.innerHTML = '<option value="">---------</option>';
+        return;
+    }
+    
+    // Use simple page reload approach or fetch via AJAX
+    // For simplicity, we reload the page with the selected type
+    const url = new URL(window.location.href);
+    url.searchParams.set('borrower_type', type);
+    window.location.href = url.toString();
+}
+
+borrowerTypeSelect.addEventListener('change', updateBorrowers);
+
+// On page load, if borrower_type is in URL, pre-select it
+const urlParams = new URLSearchParams(window.location.search);
+const preselectedType = urlParams.get('borrower_type');
+if (preselectedType && !borrowerTypeSelect.value) {
+    borrowerTypeSelect.value = preselectedType;
+}
+</script>
+
+{% endblock content %}
+

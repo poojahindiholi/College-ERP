@@ -1,0 +1,191 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<section class="content">
+    <div class="container-fluid">
+        <!-- Stats Cards -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="card bg-danger text-white">
+                    <div class="card-body">
+                        <h4>{{ stats.critical }}</h4>
+                        <p class="mb-0">Critical Alerts</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card bg-warning">
+                    <div class="card-body">
+                        <h4>{{ stats.high }}</h4>
+                        <p class="mb-0">High Alerts</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card bg-info text-white">
+                    <div class="card-body">
+                        <h4>{{ stats.medium }}</h4>
+                        <p class="mb-0">Medium Alerts</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <h4>{{ stats.low }}</h4>
+                        <p class="mb-0">Low Alerts</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions Bar -->
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <a href="{% url 'run_alert_analysis' %}" class="btn btn-primary" onclick="return confirm('Run alert analysis now? This may take a moment.');">
+                    <i class="fas fa-sync-alt"></i> Run Analysis
+                </a>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-filter"></i> Filters</h3>
+            </div>
+            <div class="card-body">
+                <form method="GET" class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Alert Type</label>
+                            <select name="alert_type" class="form-control">
+                                <option value="">All Types</option>
+                                <option value="attendance_risk'" {% if alert_type == 'attendance_risk' %}selected{% endif %}>Attendance Risk</option>
+                                <option value="failing_subject'" {% if alert_type == 'failing_subject' %}selected{% endif %}>Failing Subject</option>
+                                <option value="performance_decline'" {% if alert_type == 'performance_decline' %}selected{% endif %}>Performance Decline</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Severity</label>
+                            <select name="severity" class="form-control">
+                                <option value="">All Severities</option>
+                                <option value="critical'" {% if severity == 'critical' %}selected{% endif %}>Critical</option>
+                                <option value="high'" {% if severity == 'high' %}selected{% endif %}>High</option>
+                                <option value="medium'" {% if severity == 'medium' %}selected{% endif %}>Medium</option>
+                                <option value="low'" {% if severity == 'low' %}selected{% endif %}>Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select name="status" class="form-control">
+                                <option value="active'" {% if status == 'active' %}selected{% endif %}>Active</option>
+                                <option value="acknowledged'" {% if status == 'acknowledged' %}selected{% endif %}>Acknowledged</option>
+                                <option value="resolved'" {% if status == 'resolved' %}selected{% endif %}>Resolved</option>
+                                <option value="dismissed'" {% if status == 'dismissed' %}selected{% endif %}>Dismissed</option>
+                                <option value="'" {% if status == '' %}selected{% endif %}>All</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>&nbsp;</label><br>
+                            <button type="submit" class="btn btn-info btn-block">
+                                <i class="fas fa-filter"></i> Apply Filters
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Alerts Table -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-bell"></i> Alerts</h3>
+            </div>
+            <div class="card-body table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Student</th>
+                            <th>Course</th>
+                            <th>Type</th>
+                            <th>Title</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Metric</th>
+                            <th>Subject</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in alerts %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                <a href="{% url 'alerts_by_student' alert.student.id %}">
+                                    {{ alert.student.admin.first_name }} {{ alert.student.admin.last_name }}
+                                </a>
+                            </td>
+                            <td>{{ alert.student.course.name }}</td>
+                            <td>
+                                <span class="badge badge-{% if alert.alert_type == 'attendance_risk' %}warning{% elif alert.alert_type == 'failing_subject' %}danger{% else %}info{% endif %}">
+                                    {{ alert.get_alert_type_display }}
+                                </span>
+                            </td>
+                            <td>{{ alert.title }}</td>
+                            <td>
+                                <span class="badge badge-{% if alert.severity == 'critical' %}danger{% elif alert.severity == 'high' %}warning{% elif alert.severity == 'medium' %}info{% else %}success{% endif %}">
+                                    {{ alert.severity|upper }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge badge-{% if alert.status == 'active' %}danger{% elif alert.status == 'acknowledged' %}info{% elif alert.status == 'resolved' %}success{% else %}secondary{% endif %}">
+                                    {{ alert.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ alert.metric_value }} / {{ alert.threshold }}</td>
+                            <td>{{ alert.subject.name|default:"N/A" }}</td>
+                            <td>{{ alert.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <a href="{% url 'alert_detail' alert.id %}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if alert.status == 'active' %}
+                                <a href="{% url 'acknowledge_alert' alert.id %}" class="btn btn-sm btn-info">
+                                    <i class="fas fa-check"></i>
+                                </a>
+                                {% endif %}
+                                {% if alert.status != 'resolved' %}
+                                <a href="{% url 'resolve_alert' alert.id %}" class="btn btn-sm btn-success">
+                                    <i class="fas fa-check-double"></i>
+                                </a>
+                                {% endif %}
+                                {% if alert.status != 'dismissed' %}
+                                <a href="{% url 'dismiss_alert' alert.id %}" class="btn btn-sm btn-secondary" onclick="return confirm('Dismiss this alert?');">
+                                    <i class="fas fa-times"></i>
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="11" class="text-center text-muted">No alerts found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}
+

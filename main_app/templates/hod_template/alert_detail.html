@@ -1,0 +1,114 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}{{ page_title }}{% endblock page_title %}
+
+{% block content %}
+<section class="content">
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-{% if alert.severity == 'critical' %}danger{% elif alert.severity == 'high' %}warning{% elif alert.severity == 'medium' %}info{% else %}success{% endif %}">
+                        <h3 class="card-title">
+                            <i class="fas fa-bell"></i> {{ alert.title }}
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 30%">Alert Type</th>
+                                <td>
+                                    <span class="badge badge-{% if alert.alert_type == 'attendance_risk' %}warning{% elif alert.alert_type == 'failing_subject' %}danger{% else %}info{% endif %}">
+                                        {{ alert.get_alert_type_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Severity</th>
+                                <td>
+                                    <span class="badge badge-{% if alert.severity == 'critical' %}danger{% elif alert.severity == 'high' %}warning{% elif alert.severity == 'medium' %}info{% else %}success{% endif %}">
+                                        {{ alert.severity|upper }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td>
+                                    <span class="badge badge-{% if alert.status == 'active' %}danger{% elif alert.status == 'acknowledged' %}info{% elif alert.status == 'resolved' %}success{% else %}secondary{% endif %}">
+                                        {{ alert.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Student</th>
+                                <td>
+                                    <a href="{% url 'alerts_by_student' alert.student.id %}">
+                                        {{ alert.student.admin.first_name }} {{ alert.student.admin.last_name }}
+                                    </a>
+                                    ({{ alert.student.course.name }})
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Subject</th>
+                                <td>{{ alert.subject.name|default:"N/A" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Message</th>
+                                <td>{{ alert.message }}</td>
+                            </tr>
+                            <tr>
+                                <th>Metric Value</th>
+                                <td>{{ alert.metric_value }}</td>
+                            </tr>
+                            <tr>
+                                <th>Threshold</th>
+                                <td>{{ alert.threshold }}</td>
+                            </tr>
+                            <tr>
+                                <th>Recommendation</th>
+                                <td>{{ alert.recommendation|default:"No recommendation provided." }}</td>
+                            </tr>
+                            <tr>
+                                <th>Created At</th>
+                                <td>{{ alert.created_at|date:"Y-m-d H:i:s" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Updated At</th>
+                                <td>{{ alert.updated_at|date:"Y-m-d H:i:s" }}</td>
+                            </tr>
+                            {% if alert.acknowledged_by %}
+                            <tr>
+                                <th>Acknowledged By</th>
+                                <td>{{ alert.acknowledged_by.first_name }} {{ alert.acknowledged_by.last_name }} at {{ alert.acknowledged_at|date:"Y-m-d H:i" }}</td>
+                            </tr>
+                            {% endif %}
+                        </table>
+
+                        <div class="mt-3">
+                            <a href="{% url 'admin_alerts_dashboard' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Dashboard
+                            </a>
+                            {% if alert.status == 'active' %}
+                            <a href="{% url 'acknowledge_alert' alert.id %}" class="btn btn-info">
+                                <i class="fas fa-check"></i> Acknowledge
+                            </a>
+                            {% endif %}
+                            {% if alert.status != 'resolved' %}
+                            <a href="{% url 'resolve_alert' alert.id %}" class="btn btn-success">
+                                <i class="fas fa-check-double"></i> Resolve
+                            </a>
+                            {% endif %}
+                            {% if alert.status != 'dismissed' %}
+                            <a href="{% url 'dismiss_alert' alert.id %}" class="btn btn-secondary" onclick="return confirm('Dismiss this alert?');">
+                                <i class="fas fa-times"></i> Dismiss
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}
+

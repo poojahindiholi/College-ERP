@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>C.M.S | Log In</title>
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Font Awesome -->
+    <link rel="stylesheet" href="{% static 'plugins/fontawesome-free/css/all.min.css' %}">
+    <!-- ERPNext Style CSS - Consistent Theme -->
+    <link rel="stylesheet" href="{% static 'dist/css/erpnext-style.css' %}">
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="login-container" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;">
+        <div class="login-card" style="background: #fff; border-radius: 12px; padding: 40px; width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
+            <div class="login-logo">
+                <h1 class="login-title" style="font-size: 24px; font-weight: 600; color: var(--dark-color); margin: 0; text-align: center; margin-bottom: 10px;">College ERP</h1>
+                <p class="login-subtitle" style="color: var(--text-muted); font-size: 14px; margin: 5px 0 0; text-align: center;">Reset Password</p>
+            </div>
+        <!-- /.login-logo -->
+        <div class="card">
+           
+{% block content %}
+            
+          {% endblock content %}
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="{% static 'plugins/jquery/jquery.min.js' %}"></script>
+    <!-- Bootstrap 4 -->
+    <script src="{% static 'plugins/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    <!-- AdminLTE App -->
+    <script src="{% static 'dist/js/adminlte.min.js' %}"></script>
+
+</body>
+
+</html>

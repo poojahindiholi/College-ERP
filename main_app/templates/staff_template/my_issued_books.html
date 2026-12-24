@@ -1,0 +1,69 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}My Borrowed Books{% endblock page_title %}
+{% block content %}
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-dark">
+                    <div class="card-header">
+                        <h3 class="card-title">My Borrowed Books</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Book Name</th>
+                                        <th>Author</th>
+                                        <th>ISBN</th>
+                                        <th>Issued Date</th>
+                                        <th>Expiry Date</th>
+                                        <th>Fine (Rs.)</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for issued in issued_books %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>{{ issued.book.name }}</td>
+                                        <td>{{ issued.book.author }}</td>
+                                        <td>{{ issued.book.isbn }}</td>
+                                        <td>{{ issued.issued_date }}</td>
+                                        <td>{{ issued.expiry_date }}</td>
+                                        <td>
+                                            {% if issued.fine > 0 %}
+                                                <span class="text-danger">{{ issued.fine }}</span>
+                                            {% else %}
+                                                <span class="text-success">0</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if issued.status == 'Issued' %}
+                                                <span class="badge badge-warning">Issued</span>
+                                            {% else %}
+                                                <span class="badge badge-success">Returned</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="8" class="text-center">No books currently borrowed.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock content %}
+

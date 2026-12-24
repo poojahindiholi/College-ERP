@@ -1,0 +1,323 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}{{page_title}}{% endblock page_title %}
+
+{% block content %}
+<section class="content">
+    <div class="container-fluid">
+        <!-- Student Info Header -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title">{{page_title}}</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-2 text-center">
+                                {% if student.admin.profile_pic %}
+                                <img src="{{student.admin.profile_pic.url}}" class="img-circle elevation-2" height="100" width="100" alt="Student Avatar">
+                                {% else %}
+                                <i class="fas fa-user-circle" style="font-size: 100px; color: #6c757d;"></i>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-10">
+                                <h4>{{student.admin.last_name}}, {{student.admin.first_name}}</h4>
+                                <p><strong>Email:</strong> {{student.admin.email}} | <strong>Course:</strong> {{student.course.name}} | <strong>USN:</strong> {{student.usn|default:"N/A"}}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overall Attendance Stats -->
+        <div class="row">
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>{{total_attendance}}</h3>
+                        <p>Total Attendance Records</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-success">
+                    <div class="inner">
+                        <h3>{{total_present}}</h3>
+                        <p>Total Present</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-danger">
+                    <div class="inner">
+                        <h3>{{total_absent}}</h3>
+                        <p>Total Absent</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-calendar-minus"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box {% if percent_present >= 75 %}bg-success{% elif percent_present >= 50 %}bg-warning{% else %}bg-danger{% endif %}">
+                    <div class="inner">
+                        <h3>{{percent_present}}%</h3>
+                        <p>Overall Present %</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Overall Attendance Distribution</h3>
+                    </div>
+                    <div class="card-body">
+                        {% if total_attendance == 0 %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-chart-pie fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No attendance data available</h5>
+                            <p class="text-muted small">No attendance records found for this student.</p>
+                        </div>
+                        {% else %}
+                        <canvas id="attendancePieChart" style="min-height: 250px; height: 250px; max-height: 250px; max-width: 100%;"></canvas>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Subject-wise Attendance</h3>
+                    </div>
+                    <div class="card-body">
+                        {% if total_attendance == 0 %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No attendance data available</h5>
+                            <p class="text-muted small">Subject-wise statistics will appear once attendance is recorded.</p>
+                        </div>
+                        {% else %}
+                        <canvas id="subjectBarChart" style="min-height: 250px; height: 250px; max-height: 250px; max-width: 100%;"></canvas>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subject-wise Table -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Subject-wise Attendance Breakdown</h3>
+                    </div>
+                    <div class="card-body table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Subject</th>
+                                    <th>Total Classes</th>
+                                    <th>Present</th>
+                                    <th>Absent</th>
+                                    <th>Present %</th>
+                                    <th>Absent %</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sub in subject_attendance %}
+                                <tr>
+                                    <td>{{forloop.counter}}</td>
+                                    <td>{{sub.subject.name}}</td>
+                                    <td>{{sub.total}}</td>
+                                    <td>{{sub.present_count}}</td>
+                                    <td>{{sub.absent_count}}</td>
+                                    <td>
+                                        {% if sub.percent_present >= 75 %}
+                                            <span class="badge badge-success">{{sub.percent_present}}%</span>
+                                        {% elif sub.percent_present >= 50 %}
+                                            <span class="badge badge-warning">{{sub.percent_present}}%</span>
+                                        {% else %}
+                                            <span class="badge badge-danger">{{sub.percent_present}}%</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if sub.percent_absent >= 50 %}
+                                            <span class="badge badge-danger">{{sub.percent_absent}}%</span>
+                                        {% elif sub.percent_absent >= 25 %}
+                                            <span class="badge badge-warning">{{sub.percent_absent}}%</span>
+                                        {% else %}
+                                            <span class="badge badge-success">{{sub.percent_absent}}%</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if sub.percent_present >= 75 %}
+                                            <span class="badge badge-success">Good</span>
+                                        {% elif sub.percent_present >= 50 %}
+                                            <span class="badge badge-warning">Average</span>
+                                        {% else %}
+                                            <span class="badge badge-danger">Poor</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="8" class="text-center">No attendance data available for this student.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <a href="{% url 'manage_student' %}" class="btn btn-secondary">Back to Students</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}
+
+{% block custom_js %}
+<script>
+$(document).ready(function(){
+    // Pie Chart - Overall Attendance
+    var $pieCanvas = $('#attendancePieChart');
+    if ($pieCanvas.length) {
+        var pieCtx = $pieCanvas.get(0).getContext('2d');
+        var pieData = {
+            labels: ['Present', 'Absent'],
+            datasets: [{
+                data: [{{percent_present}}, {{percent_absent}}],
+                backgroundColor: ['#27ae60', '#dc3545'],
+                borderColor: ['#27ae60', '#dc3545'],
+                borderWidth: 1
+            }]
+        };
+        var pieOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        };
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: pieData,
+            options: pieOptions
+        });
+    }
+
+    // Bar Chart - Subject-wise
+    var $barCanvas = $('#subjectBarChart');
+    if ($barCanvas.length) {
+        var barCtx = $barCanvas.get(0).getContext('2d');
+        // Compute percentages for each subject
+        var presentPercentages = [];
+        var absentPercentages = [];
+        {% for sub in subject_attendance %}
+        var total_{{forloop.counter0}} = {{sub.total}};
+        {% if sub.total > 0 %}
+        presentPercentages.push({{sub.percent_present}});
+        absentPercentages.push({{sub.percent_absent}});
+        {% else %}
+        presentPercentages.push(0);
+        absentPercentages.push(0);
+        {% endif %}
+        {% endfor %}
+
+        var barData = {
+            labels: {{subject_names|safe}},
+            datasets: []
+        };
+        var barOptions = {
+            responsive: true,
+            maintainAspectRatio: false
+        };
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: {{subject_names|safe}},
+                datasets: [
+                    {
+                        label: 'Present %',
+                        data: presentPercentages,
+                        backgroundColor: '#27ae60',
+                        borderColor: '#27ae60',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Absent %',
+                        data: absentPercentages,
+                        backgroundColor: '#dc3545',
+                        borderColor: '#dc3545',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Percentage (%)'
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0,0,0,0.1)'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Subjects'
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock custom_js %}
+

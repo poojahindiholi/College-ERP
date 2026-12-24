@@ -1,0 +1,125 @@
+{% extends 'main_app/base.html' %}
+{% block title %}Marks Entry{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+  <section class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6">
+          <h1>Marks Entry</h1>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="content">
+    <div class="container-fluid">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+        {% endfor %}
+      {% endif %}
+      
+      <div class="row">
+        <div class="col-md-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Enter Marks</h3>
+            </div>
+            <div class="card-body">
+              <form method="post">
+                {% csrf_token %}
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Select Subject</label>
+                      <select name="subject_id" class="form-control" id="subject-select" required>
+                        <option value="">Choose...</option>
+                        {% for subject in subjects %}
+                          <option value="{{ subject.id }}">{{ subject.name }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Student ID</label>
+                      <input type="number" name="student_id" class="form-control" placeholder="Enter Student ID" required>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Test Marks (out of 30)</label>
+                      <input type="number" name="test" class="form-control" min="0" max="30" step="0.01" required>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Exam Marks (out of 70)</label>
+                      <input type="number" name="exam" class="form-control" min="0" max="70" step="0.01" required>
+                    </div>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-save"></i> Save Marks
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Recent Marks Table -->
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Recent Marks Entry</h3>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-striped">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Subject</th>
+                      <th>Test</th>
+                      <th>Exam</th>
+                      <th>Total</th>
+                      <th>Grade</th>
+                      <th>SGPA</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- Dynamic content via JS or pass from view -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// Student ID is entered manually above
+$(document).ready(function() {
+  $('#subject-select').change(function() {
+    var subjectId = $(this).val();
+    if (subjectId) {
+      // Subject selected; staff can now enter the student ID manually
+    }
+  });
+});
+</script>
+{% endblock %}
+

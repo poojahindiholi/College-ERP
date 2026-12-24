@@ -1,0 +1,193 @@
+{% extends 'main_app/base.html' %}
+{% load static %}
+{% block page_title %}Library{% endblock page_title %}
+{% block content %}
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-dark">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-book"></i> Available Books</h3>
+                        <div class="card-tools">
+                            <span class="badge badge-info">{{ books|length }} book(s) found</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Search & Filter Form -->
+                        <form method="get" action="{% url 'view_books' %}">
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <div class="input-group">
+                                        <input type="text" name="search" class="form-control" placeholder="Search by book name or author..." value="{{ search }}">
+                                        <div class="input-group-append">
+                                            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <select name="course" class="form-control" onchange="this.form.submit()">
+                                        <option value="">All Courses</option>
+                                        {% for c in courses %}
+                                        <option value="{{ c.id }}" {% if selected_course == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <select name="subject" class="form-control" onchange="this.form.submit()">
+                                        <option value="">All Subjects</option>
+                                        {% for s in subjects %}
+                                        <option value="{{ s.id }}" {% if selected_subject == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-check mt-2">
+                                        <input type="checkbox" class="form-check-input" id="availableCheck" name="available" value="1" {% if available_only == '1' %}checked{% endif %} onchange="this.form.submit()">
+                                        <label class="form-check-label" for="availableCheck">Available Only</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <a href="{% url 'view_books' %}" class="btn btn-secondary btn-block"><i class="fas fa-sync-alt"></i> Reset</a>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Alert container for AJAX messages -->
+                        <div id="alert-container"></div>
+
+                        <div class="table-responsive" style="overflow-x: auto; overflow-y: auto; max-height: 500px;">
+                            <table class="table table-bordered table-hover" id="books-table" style="min-width: 900px;">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th>Sr.No</th>
+                                        <th>Book Name</th>
+                                        <th>Author</th>
+                                        <th>ISBN Number</th>
+                                        <th>Category</th>
+                                        <th>Course</th>
+                                        <th>Subject</th>
+                                        <th>Available</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for book in books %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}.</td>
+                                        <td><strong>{{ book.name }}</strong></td>
+                                        <td>{{ book.author }}</td>
+                                        <td>{{ book.isbn }}</td>
+                                        <td><span class="badge badge-info">{{ book.category }}</span></td>
+                                        <td>{{ book.course|default:"General" }}</td>
+                                        <td>{{ book.subject|default:"General" }}</td>
+                                        <td>
+                                            {% if book.available_copies > 0 %}
+                                                <span class="badge badge-success">{{ book.available_copies }} / {{ book.total_copies }}</span>
+                                            {% else %}
+                                                <span class="badge badge-danger">Out of Stock</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if book.available_copies > 0 %}
+                                            <button class="btn btn-sm btn-success issue-btn" data-book-id="{{ book.id }}" data-book-name="{{ book.name }}">
+                                                <i class="fas fa-book-reader"></i> Issue Book
+                                            </button>
+                                            {% else %}
+                                            <button class="btn btn-sm btn-secondary" disabled>
+                                                <i class="fas fa-times-circle"></i> Not Available
+                                            </button>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="9" class="text-center text-muted py-4">
+                                            <i class="fas fa-book-open fa-2x mb-2"></i><br>
+                                            No books found matching your criteria.
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock content %}
+
+{% block custom_js %}
+<script>
+$(document).ready(function() {
+    $('.issue-btn').click(function() {
+        var btn = $(this);
+        var bookId = btn.data('book-id');
+        var bookName = btn.data('book-name');
+        
+        if (!confirm('Are you sure you want to issue "' + bookName + '"?')) {
+            return;
+        }
+
+        btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Processing...');
+
+        $.ajax({
+            url: '{% url "request_issue_book" %}',
+            type: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            data: { book_id: bookId },
+            success: function(response) {
+                var alertClass = response.success ? 'alert-success' : 'alert-danger';
+                var icon = response.success ? 'fa-check-circle' : 'fa-exclamation-circle';
+                $('#alert-container').html(
+                    '<div class="alert ' + alertClass + ' alert-dismissible fade show" role="alert">' +
+                    '<i class="fas ' + icon + '"></i> ' + response.message +
+                    '<button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>' +
+                    '</div>'
+                );
+
+                if (response.success) {
+                    // Update the badge to show one less copy
+                    var row = btn.closest('tr');
+                    var badge = row.find('.badge-success');
+                    var currentText = badge.text();
+                    var parts = currentText.split('/');
+                    var available = parseInt(parts[0].trim()) - 1;
+                    var total = parts[1].trim();
+                    if (available <= 0) {
+                        badge.removeClass('badge-success').addClass('badge-danger').text('Out of Stock');
+                        btn.replaceWith('<button class="btn btn-sm btn-secondary" disabled><i class="fas fa-times-circle"></i> Not Available</button>');
+                    } else {
+                        badge.text(available + ' / ' + total);
+                        btn.prop('disabled', false).html('<i class="fas fa-book-reader"></i> Issue Book');
+                    }
+                } else {
+                    btn.prop('disabled', false).html('<i class="fas fa-book-reader"></i> Issue Book');
+                }
+
+                // Auto-dismiss alert after 5 seconds
+                setTimeout(function() {
+                    $('#alert-container .alert').alert('close');
+                }, 5000);
+            },
+            error: function() {
+                btn.prop('disabled', false).html('<i class="fas fa-book-reader"></i> Issue Book');
+                $('#alert-container').html(
+                    '<div class="alert alert-danger alert-dismissible fade show" role="alert">' +
+                    '<i class="fas fa-exclamation-circle"></i> Something went wrong. Please try again.' +
+                    '<button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>' +
+                    '</div>'
+                );
+            }
+        });
+    });
+});
+</script>
+{% endblock custom_js %}
+
